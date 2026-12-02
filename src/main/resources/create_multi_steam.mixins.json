@@ -1,0 +1,16 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.createmultisteam.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "PoweredShaftBlockEntityMixin",
+    "SteamEngineBlockEntityMixin"
+  ],
+  "client": [
+    "SteamEngineBlockEntityClientMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
