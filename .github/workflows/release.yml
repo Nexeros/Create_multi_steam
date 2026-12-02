@@ -1,9 +1,14 @@
 name: Release
 
 on:
-  push:
-    tags:
-      - 'v*'
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing GitHub Release tag to build and attach the compiled mod JAR to (e.g. v1.0.0)'
+        required: true
+        type: string
 
 permissions:
   contents: write
@@ -14,6 +19,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref }}
 
       - name: Setup JDK 21
         uses: actions/setup-java@v4
@@ -27,10 +34,29 @@ jobs:
       - name: Build Mod JAR
         run: ./gradlew clean build
 
-      - name: Create GitHub Release
+      - name: Upload Mod JAR to GitHub Release
+        shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.event.release.tag_name }}
         run: |
-          gh release create "${GITHUB_REF_NAME}" build/libs/create_multi_steam-*.jar \
-            --title "Create: Multi-Steam ${GITHUB_REF_NAME}" \
-            --generate-notes
+          set -euo pipefail
+          shopt -s nullglob
+          upload_jars=()
+          for f in build/libs/create_multi_steam-*.jar; do
+            case "$f" in
+              *-sources.jar|*-javadoc.jar) continue ;;
+              *) upload_jars+=("$f") ;;
+            esac
+          done
+          if [ "${#upload_jars[@]}" -eq 0 ]; then
+            echo "Error: No compiled production mod JAR found in build/libs/" >&2
+            ls -la build/libs/ || true
+            exit 1
+          fi
+          echo "Uploading drop-in mods/ JAR to release ${RELEASE_TAG}:"
+          ls -lh "${upload_jars[@]}"
+          sha256sum "${upload_jars[@]}"
+          gh release upload "${RELEASE_TAG}" "${upload_jars[@]}" \
+            --repo "${GITHUB_REPOSITORY}" \
+            --clobber

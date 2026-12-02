@@ -258,7 +258,7 @@ Let's explain what **every single project file** actually does:
 8. **`LICENSE`, `README.md`, `TEMPLATE_LICENSE.txt` & `TUTORIAL.md`**
    - `LICENSE` contains the project's MIT License (`Copyright (c) 2026 Nexeros`, bundled into the JAR by `build.gradle`), `README.md` is the repository/CurseForge/Modrinth overview page, `TEMPLATE_LICENSE.txt` is the original NeoForge MDK template license, and `TUTORIAL.md` is this guide.
 9. **`.github/workflows/build.yml` & `.github/workflows/release.yml`**
-   - GitHub Actions CI workflows: `build.yml` automatically runs `./gradlew build` with JDK 21 on every push or pull request, and `release.yml` runs `./gradlew clean build` and attaches `build/libs/create_multi_steam-*.jar` to a new GitHub Release whenever a `v*` tag is pushed.
+   - GitHub Actions CI workflows: `build.yml` automatically runs `./gradlew build` with JDK 21 on every push or pull request, and `release.yml` runs `./gradlew clean build` and uploads the drop-in `build/libs/create_multi_steam-*.jar` to the GitHub Release whenever a Release is published (or triggered manually via `workflow_dispatch` for an existing release tag).
 
 ### Java Source Files
 
